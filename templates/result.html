@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Query Result - k-Anonymity System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>Query Result</h1>
+
+    {% if error %}
+        <div class="alert alert-error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if suppressed %}
+        <div class="alert alert-warning">
+            Result suppressed due to k-anonymity.
+        </div>
+    {% endif %}
+
+    {% if result %}
+        <div class="result-card">
+            <p><strong>Dataset:</strong> {{ result.dataset_name }}</p>
+            <p><strong>k:</strong> {{ result.k }}</p>
+            <p><strong>Group size:</strong> {{ result.group_size }}</p>
+            <p><strong>Aggregation:</strong> {{ result.agg_function|upper }}</p>
+            {% if result.agg_column %}
+                <p><strong>Aggregation column:</strong> {{ result.agg_column }}</p>
+            {% endif %}
+            <p><strong>Value:</strong> {{ "%.3f"|format(result.value) }}</p>
+        </div>
+    {% endif %}
+
+    <p><a href="{{ url_for('index') }}">&larr; Back to query form</a></p>
+</div>
+</body>
+</html>

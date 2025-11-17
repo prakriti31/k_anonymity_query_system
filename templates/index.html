@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>k-Anonymity Query Release System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>k-Anonymity Query Release System</h1>
+
+    <form method="post" class="query-form">
+        <div class="form-row">
+            <label for="dataset">Dataset</label>
+            <select name="dataset" id="dataset" required>
+                {% for key, info in datasets.items() %}
+                    <option value="{{ key }}">{{ info.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="k">k (minimum group size)</label>
+            <input type="number" name="k" id="k" min="1" value="3" required>
+        </div>
+
+        <hr>
+
+        <h2>Filter (optional)</h2>
+        <p class="hint">
+            Filter is of the form <code>column = value</code>. Leave blank for no filter.
+        </p>
+
+        <div class="form-row">
+            <label for="filter_column">Filter column</label>
+            <input type="text" name="filter_column" id="filter_column" placeholder="e.g. AgeGroup">
+        </div>
+
+        <div class="form-row">
+            <label for="filter_value">Filter value</label>
+            <input type="text" name="filter_value" id="filter_value" placeholder="e.g. 20-29">
+        </div>
+
+        <hr>
+
+        <h2>Aggregation</h2>
+        <div class="form-row">
+            <label for="agg_function">Aggregation function</label>
+            <select name="agg_function" id="agg_function" required>
+                <option value="count">COUNT (rows)</option>
+                <option value="avg">AVG (numeric column)</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label for="agg_column">
+                Aggregation column (required for AVG, ignored for COUNT)
+            </label>
+            <input type="text" name="agg_column" id="agg_column" placeholder="e.g. LengthOfStay">
+        </div>
+
+        <div class="form-row">
+            <button type="submit">Run Query</button>
+        </div>
+    </form>
+
+    {% if error %}
+        <div class="alert alert-error">
+            {{ error }}
+        </div>
+    {% endif %}
+
+    {% if suppressed %}
+        <div class="alert alert-warning">
+            The result was suppressed because the group size is below k.
+            Rephrase your query (e.g., use a more general filter or smaller k
+            if allowed by policy).
+        </div>
+    {% endif %}
+
+    {% if result %}
+        <div class="result-card">
+            <h2>Query Result</h2>
+            <p><strong>Dataset:</strong> {{ result.dataset_name }}</p>
+            <p><strong>k:</strong> {{ result.k }}</p>
+            {% if result.filter_column and result.filter_value %}
+                <p><strong>Filter:</strong> {{ result.filter_column }} = "{{ result.filter_value }}"</p>
+            {% else %}
+                <p><strong>Filter:</strong> None</p>
+            {% endif %}
+            <p><strong>Group size (rows):</strong> {{ result.group_size }}</p>
+            <p><strong>Aggregation:</strong> {{ result.agg_function|upper }}
+                {% if result.agg_column %} on {{ result.agg_column }}{% endif %}
+            </p>
+            <p><strong>Value:</strong> {{ "%.3f"|format(result.value) }}</p>
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>
